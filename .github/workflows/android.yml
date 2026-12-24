@@ -18,7 +18,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
       - run: npm ci
       - run: npm test && npm run build
       - run: npx cap add android && npx cap sync android && node native.js
@@ -32,3 +31,17 @@ jobs:
         with:
           name: web
           path: dist
+  publish-apk:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Mir-Fasada-PRO
+      - run: |
+          mv app-debug.apk Mir-Fasada-PRO.apk
+          gh release create "build-$GITHUB_RUN_NUMBER" Mir-Fasada-PRO.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "МИР ФАСАДА PRO · $GITHUB_RUN_NUMBER" --notes "Отладочная сборка Android. Для установки поверх версии с другим ключом потребуется удаление приложения, которое удалит локальные данные." --prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}

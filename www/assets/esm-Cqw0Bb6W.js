@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./web-C5RcewB_.js","./dist-BsMlA4iz.js"])))=>i.map(i=>d[i]);
+import{i as e}from"./dist-BsMlA4iz.js";import{n}from"./preload-helper-Tajvzt7p.js";var t=e(`Share`,{web:()=>n(()=>import(`./web-C5RcewB_.js`).then(e=>()=>new e.ShareWeb),__vite__mapDeps([0,1]),import.meta.url)});export{t as Share};

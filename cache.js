@@ -1,4 +1,5 @@
 import fs from "node:fs";
+fs.renameSync("dist/source.html","dist/index.html");
 const assets = [
   "./",
   "./index.html",

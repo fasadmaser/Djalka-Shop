@@ -1,0 +1,4 @@
+const key='mir-'+1798148455827
+self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(["./","./index.html","./assets/definitions-SkoswUOv.js","./assets/dist-BsMlA4iz.js","./assets/esm-CaQowevr.js","./assets/esm-Cqw0Bb6W.js","./assets/html2canvas-Dl8hlbC6.js","./assets/index-Be7zA8Sx.css","./assets/index-kpG8Hpl6.js","./assets/index.es-CzAPRfRE.js","./assets/jspdf.es.min-bazMw0y-.js","./assets/logo-EZfwMm69.svg","./assets/preload-helper-Tajvzt7p.js","./assets/purify.es-tjoRqKlB.js","./assets/rolldown-runtime-Dl_DZoUm.js","./assets/typeof-B5XbjTb1.js","./assets/web-0QZBbdIR.js","./assets/web-C5RcewB_.js"])).then(()=>self.skipWaiting()))
+self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mir-')&&k!==key).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))
+self.onfetch=e=>e.respondWith(caches.open(key).then(c=>c.match(e.request)).then(r=>r||fetch(e.request)))
