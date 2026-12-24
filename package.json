@@ -1,0 +1,35 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "build": "vite build --base=./ && node cache.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fasadmaser/Mir-Fasad.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/fasadmaser/Mir-Fasad/issues"
+  },
+  "homepage": "https://github.com/fasadmaser/Mir-Fasad#readme",
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/share": "^7.0.4",
+    "html2canvas": "^1.4.1",
+    "idb-keyval": "^6.3.0",
+    "jspdf": "^4.2.1",
+    "lucide": "^1.96.0",
+    "three": "^0.188.0",
+    "vite": "^8.4.6"
+  }
+}
