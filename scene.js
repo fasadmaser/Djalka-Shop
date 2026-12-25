@@ -157,6 +157,7 @@ export function view(el, m, goods, opt, pick) {
               : m.wall,
       }),
     );
+    if (m.walls[i] != null) g.children.at(-1).userData.item = m.walls[i];
     box(g, 0, 0.16, 0.02, w + 0.08, 0.32, 0.1, "#737471");
     function profile(x, y, len, vertical, b) {
       let { size: s, depth: d, color: k } = b;
@@ -165,7 +166,7 @@ export function view(el, m, goods, opt, pick) {
         [0.7, 0.78, 0],
         [0.18, 1, 0.32],
         [0.12, 0.96, -0.41],
-      ])
+      ]) {
         box(
           g,
           x + (vertical ? o * s : 0),
@@ -175,7 +176,8 @@ export function view(el, m, goods, opt, pick) {
           vertical ? len : s * f,
           d * q,
           k,
-        );
+        ).userData.item = b.id;
+      }
     }
     for (let b of m.bands)
       profile(0, H - b.size / 2 + b.offset, w + 2 * b.depth, false, b);
@@ -197,6 +199,7 @@ export function view(el, m, goods, opt, pick) {
       let group = new T.Group();
       g.add(group);
       group.userData.index = index;
+      group.userData.item = p.id;
       let add = (X, A, Z, B, C, D, K) =>
         box(group, x + X, y + A, Z, B, C, D, K);
       if (type < 2) {
@@ -346,6 +349,72 @@ export function view(el, m, goods, opt, pick) {
   };
   return {
     model: m,
+    capture() {
+      const old = r.getSize(new T.Vector2()),
+        ratio = r.getPixelRatio(),
+        aspect = camera.aspect;
+      try {
+        camera.position.sub(ctrl.target).multiplyScalar(1.23).add(ctrl.target);
+        camera.aspect = 1;
+        camera.updateProjectionMatrix();
+        r.setPixelRatio(1);
+        r.setSize(1440, 1440, false);
+        draw();
+        const points = [],
+          front = new Map();
+        scene.traverse((o) => {
+          if (
+            o.userData.item == null ||
+            points.some((t) => t.id === o.userData.item)
+          )
+            return;
+          let center = new T.Box3().setFromObject(o).getCenter(new T.Vector3());
+          let projected = center.clone().project(camera);
+          let normal = new T.Vector3(0, 0, 1).transformDirection(o.matrixWorld);
+          let score = normal.dot(
+            camera.position.clone().sub(center).normalize(),
+          );
+          if (
+            score > 0 &&
+            (!front.has(o.userData.item) ||
+              front.get(o.userData.item).score < score)
+          )
+            front.set(o.userData.item, {
+              score,
+              id: o.userData.item,
+              x: (projected.x + 1) / 2,
+              y: (1 - projected.y) / 2,
+            });
+          let ray = new T.Raycaster(
+            camera.position,
+            center.clone().sub(camera.position).normalize(),
+          );
+          let hit = ray.intersectObjects(scene.children)[0]?.object;
+          for (; hit; hit = hit.parent)
+            if (hit.userData.item === o.userData.item) {
+              points.push({
+                id: o.userData.item,
+                x: (projected.x + 1) / 2,
+                y: (1 - projected.y) / 2,
+              });
+              break;
+            }
+        });
+        for (let t of front.values())
+          if (!points.some((a) => a.id === t.id)) points.push(t);
+        return { src: c.toDataURL("image/jpeg", 0.95), points };
+      } finally {
+        camera.position
+          .sub(ctrl.target)
+          .multiplyScalar(1 / 1.23)
+          .add(ctrl.target);
+        camera.aspect = aspect;
+        camera.updateProjectionMatrix();
+        r.setPixelRatio(ratio);
+        r.setSize(old.x, old.y);
+        draw();
+      }
+    },
     angle,
     ctrl,
     c,

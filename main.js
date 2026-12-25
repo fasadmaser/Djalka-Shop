@@ -1,3 +1,5 @@
+import { leaveSpec, specification, mountSpec, addLine } from "./spec";
+import "./spec.css";
 import { get, set } from "idb-keyval";
 import { Capacitor } from "@capacitor/core";
 import { house, element, types, sides, area, bill } from "./model";
@@ -69,6 +71,7 @@ const pages = [
     "Смета",
     "Склад",
     "Финансы",
+    "Спецификация фасада",
   ],
   symbols = [
     "layout-dashboard",
@@ -79,6 +82,7 @@ const pages = [
     "calculator",
     "warehouse",
     "wallet",
+    "layers",
   ];
 const cats = [
   "Штукатурка",
@@ -303,7 +307,7 @@ function openProject(i) {
   points = [];
   undo = [];
   redo = [];
-  go(1);
+  go(page === 8 ? 8 : 1);
 }
 function snapshot() {
   return scene?.c.toDataURL("image/jpeg", 0.88);
@@ -338,6 +342,7 @@ function home() {
       rub(b.total),
       "Остатки и резерв",
       "Платежи и прибыль",
+      "Материалы и предложение",
     ]
       .map(
         (s, i) =>
@@ -459,6 +464,7 @@ function builder() {
     '<div class="builder"><div class="viewer">' +
     stage() +
     tools() +
+    btn("Спецификация фасада", () => go(8), "layers") +
     '<div class="bar">' +
     select(
       "Обзор",
@@ -848,6 +854,14 @@ function detail(g) {
           },
         )) +
     primary("Применить на фасаде", () => apply(g), "box") +
+    btn(
+      "В спецификацию",
+      () => {
+        addLine(p, goods, card);
+        go(8);
+      },
+      "layers",
+    ) +
     btn(
       "На фото",
       () => {
@@ -1358,6 +1372,7 @@ function paint(c) {
   };
 }
 function render() {
+  leaveSpec();
   if (scene) {
     if (page === 1 && document.querySelector(".builder") && scene.model === m)
       pose = scene.pose();
@@ -1403,6 +1418,30 @@ function render() {
       estimate,
       () => ledger(true),
       () => ledger(false),
+      () =>
+        specification({
+          p,
+          b,
+          goods,
+          night: db.night,
+          low: db.low,
+          render,
+          save,
+          go,
+          btn,
+          act,
+          esc,
+          select,
+          download,
+          upload,
+          addProject,
+          details: (i) => {
+            page = 2;
+            card = i;
+            render();
+            scrollTo(0, 0);
+          },
+        }),
     ][page]() +
     "</div></main>";
   createIcons({ icons });
@@ -1434,6 +1473,7 @@ function render() {
       el.textContent =
         "Не удалось запустить WebGL 2. Проверьте аппаратное ускорение.";
     }
+  if (page === 8) mountSpec(scene);
   let search = document.querySelector("#search");
   if (search) {
     search.oninput = () => {

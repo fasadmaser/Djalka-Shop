@@ -12,3 +12,11 @@ fs.writeFileSync(
     .replace(/@mipmap\/ic_launcher(_round)?/g, "@drawable/facade")
     .replace('allowBackup="true"', 'allowBackup="false"'),
 );
+const gradle = "android/app/build.gradle";
+fs.writeFileSync(
+  gradle,
+  fs
+    .readFileSync(gradle, "utf8")
+    .replace(/versionCode \d+/, "versionCode 2")
+    .replace(/versionName "[^"]+"/, 'versionName "1.1"'),
+);

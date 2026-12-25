@@ -25,3 +25,19 @@ test("finish and opening removal", () => {
   m.parts = [];
   assert.equal(bill(m, goods, p).total, 3950);
 });
+import { calculate, rowsFor } from "./amounts.js";
+test("Спецификация: округление, запас и неизвестные значения", () => {
+  let g = { price: 120, dims: [2000, 100, 150] };
+  assert.equal(calculate(g, 10, 1, 10).cost, 720);
+  assert.equal(calculate(g, 6, 0, 0).cost, 720);
+  assert.equal(calculate({ ...g, surface: true }, 2.5, 2, 10).cost, 330);
+  assert.equal(calculate({ ...g, price: 0 }, 10, 0, 0).cost, null);
+  assert.equal(calculate({ ...g, dims: [] }, 10, 1, 0).amount, null);
+  assert.equal(calculate(g, 3, 2, 0).amount, null);
+  let p = { spec: { reserve: 0, lines: [{ id: 0, qty: 2, u: 1 }] } };
+  assert.deepEqual(
+    rowsFor(p, { rows: [{ id: 0, length: 4 }] }, [g]).map((r) => r.cost),
+    [240, 120],
+  );
+  assert.equal(rowsFor(p, { rows: [] }, [g]).length, 1);
+});
